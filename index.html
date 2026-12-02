@@ -674,31 +674,44 @@ function switchMainTab(tabKey, el){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function openCheckoutModal(productId){
-  const allProducts = [
-  ...PRODUCTS_DATA,
-  ...(window.digiNestProducts || [])
-];
 
-const product = allProducts.find(p => String(p.id) === String(productId));
+function openCheckoutModal(productId){
+  const products = window.digiNestProducts || [];
+
+  const product = products.find(
+    p => String(p.id) === String(productId)
+  );
+
   if (!product) {
-  alert('المنتج غير موجود');
-  return;
-}
+    showToast('هذا منتج تجريبي ولا يمكن شراؤه.');
+    return;
+  }
+
   currentActiveProduct = product;
 
-  document.getElementById('checkout-product-title').textContent = product.title;
+  document.getElementById('checkout-product-title').textContent =
+    product.title;
+
   const productPrice = Number(product.priceUsd ?? product.price ?? 0);
 
-document.getElementById('checkout-price-display').textContent =
-  `$${productPrice.toFixed(2)}`;
+  if (!Number.isFinite(productPrice) || productPrice <= 0) {
+    showToast('سعر المنتج غير صالح.');
+    return;
+  }
+
+  document.getElementById('checkout-price-display').textContent =
+    `$${productPrice.toFixed(2)}`;
 
   document.getElementById('checkout-wallet-address').textContent =
-    currentLang === 'ar' ? 'لم يتم إعداد عنوان دفع' : 'No payment address configured';
+    currentLang === 'ar'
+      ? 'سيتم إنشاء عنوان الدفع عند بدء عملية الشراء'
+      : 'Payment address will be created when checkout starts';
 
   updateModalQr();
+
   document.getElementById('checkout-modal').style.display = 'flex';
 }
+
 
 function closeCheckoutModal(){
   document.getElementById('checkout-modal').style.display = 'none';
