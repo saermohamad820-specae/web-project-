@@ -620,20 +620,22 @@ const filtered = allProducts.filter(item =>
 
   
       
-        <div class="card-footer">
-          <div class="price-block">
-            <span class="fiat-amount">$${item.priceUsd.toFixed(2)}</span>
-            <span class="crypto-amount">≈ ${escapeHTML(item.cryptoRate)}</span>
-          </div>
-          <button class="btn btn-emerald" type="button" onclick="openCheckoutModal('${item.id}')">
-            ${currentLang === 'ar' ? 'شراء الآن' : 'Buy now'}
-            <i class="fa-solid fa-cart-shopping"></i>
-          </button>
-        </div>
-      </div>
-    </article>
-  `).join('');
-}
+       
+<button
+  class="btn btn-emerald"
+  type="button"
+  onclick="${String(item.id).startsWith('prod-')
+    ? "showToast('هذا منتج تجريبي ولا يمكن شراؤه.')"
+    : `openCheckoutModal('${item.id}')`}"
+>
+  ${String(item.id).startsWith('prod-')
+    ? (currentLang === 'ar' ? 'عرض تجريبي' : 'Demo')
+    : (currentLang === 'ar' ? 'شراء الآن' : 'Buy now')}
+  <i class="fa-solid fa-cart-shopping"></i>
+</button>
+ 
+    
+
 
 function filterCategory(cat, el){
   currentSelectedCategory = cat;
