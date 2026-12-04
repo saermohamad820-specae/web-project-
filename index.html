@@ -774,7 +774,11 @@ async function completeCryptoCheckout() {
       showToast('طريقة الدفع غير مدعومة');
       return;
     }
+const { data: sessionData, error: sessionError } =
+  await client.auth.getSession();
 
+console.log('Checkout session:', !!sessionData.session);
+console.log('Session error:', sessionError);
     showToast('جارٍ إنشاء طلب الدفع...');
 
     const { data, error } = await client.functions.invoke(
